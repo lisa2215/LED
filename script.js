@@ -15,19 +15,24 @@ clientWeb.connect({
     }
 })
 
-function ligarAmarelo(){
-    document.getElementById("amarelo").classList.add("amar");
+function setLamp(on){
+  isOn = Boolean(on);
 
-    //fazendo publish no tópico, (broker)
-    const msgAmar = new Paho.MQTT.Message("");
-    msgAmar.destinationName = "senai661/led/on"
-    clientWeb.send(msgAmar)
-}
+  lamp.classList.toggle('on', isOn);
 
-function desligar(){
-    document.getElementById("amarelo").classList.remove("amar");
+  // Atualiza acessibilidade e texto
+  toggleBtn.setAttribute('aria-checked', String(isOn));
+  toggleBtn.setAttribute('aria-pressed', String(isOn));
+  toggleBtn.textContent = isOn ? 'Apagar' : 'Acender';
+  statusText.textContent = isOn ? 'Aceso' : 'Apagado';
 
-    let msg = new Paho.MQTT.Message(``);
-    msg.destinationName = "senai661/led/off"
-    clientWeb.send(msg);
+  lamp.setAttribute('aria-hidden', 'false');
+  lamp.setAttribute('aria-label', isOn ? 'Lâmpada acesa' : 'Lâmpada apagada');
+
+
+  if (isOn) {
+    document.body.classList.add('balada');
+  } else {
+    document.body.classList.remove('balada');
+  }
 }

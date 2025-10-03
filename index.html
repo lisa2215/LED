@@ -1,275 +1,270 @@
 <!doctype html>
 <html lang="pt-BR">
-    <head>
-        <meta charset=""utf-8 />
-        <meta name="viewport" content="width=device-width, initial-scale=1"/>
-        <title>Lâmpada - Acender / Apagar</title>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Lâmpada Balada com Confete Aleatório</title>
+<style>
+:root {
+  --bg-normal: linear-gradient(180deg, #ecc7e1 0%, #07101a 100%);
+  --text-normal: #e9f8ca;
+  --lamp-off: #2b2f38;
+  --lamp-on-core: #fff9d6;
+  --lamp-on-glow: #ffd86b;
+  --radius: 110px;
+  --transition: 300ms cubic-bezier(.2,.9,.25,1);
+}
 
-        <style>
-            :root{
-                --bg: #ecc7e1;
-                --panel: #e0bee1;
-                --lamp-off: #2b2f38;
-                --lamp-on-core: #fff9d6;
-                --lamp-on-glow: #ffd86b;
-                --accent: #8fbfff;
-                --radius: 110px;
-                --trasition: 300ms cubic-bezier(.2,.9,.25,1);
-            }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
 
-            *{box-sizing: border-box;}
-            html,body{height: 100%}
-            body{
-                margin: 0;
-                font-family: "Bitcount Grid Single Ink", system-ui;
-                background: linear-gradient(180deg,var(--bg) 0%, #07101a 100%);
-                color: #e9f8ca;
-                display: flex;
-                align-items: center;
-                padding:24px;
-            }
+body {
+  font-family: system-ui, sans-serif;
+  background: var(--bg-normal);
+  color: var(--text-normal);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  transition: background 1s ease;
+  overflow:hidden;
+  position: relative;
+  padding-top: 60px;
+}
 
-            .card{
-                background: linear-gradient((180deg, rgba(237, 242, 189, 0.02), rgba(242, 200, 181, 0.01)));
-                border: 1px solid rgba(255,255,255,0.04);
-                padding:  28px;
-                border-radius: 16px;
-                width: min(520px, 96vw);
-                box-shadow: 0 10px 30px rgba(2,6,23,0.6);
-            }
+/* Container central */
+.central {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
 
-            header{
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 12px;
-                margin-bottom: 18px;
-            }
+/* Botão */
+button.toggle {
+  background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01));
+  color: #8fbfff;
+  border: 1px solid rgba(255,255,255,0.1);
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+  z-index: 10001;
+}
+button.toggle:hover {
+  background: rgba(255,255,255,0.1);
+  transform: scale(1.05);
+}
 
-            .title{
-                display: flex;
-                gap: 12px;
-                align-items: center;
-            }
-            .title h1{
-                font-size: 18px;
-                margin: 0;
-            }
+/* Lamp */
+.lamp {
+  width: calc(var(--radius)*2);
+  height: calc(var(--radius)*2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--lamp-off) 0%, #1e2228 50%, #0f1317 100%);
+  display: grid;
+  place-items: center;
+  transition: all var(--transition);
+  cursor: pointer;
+  box-shadow: 0 0 50px rgba(255,255,255,0.15);
+  z-index: 10001;
+  position: relative; /* necessário pro gif ficar em cima */
+  overflow: hidden;   /* corta tudo fora do círculo */
+}
+.lamp.on {
+  background: radial-gradient(circle at 35% 30%, var(--lamp-on-core) 0%, #fff1b8 18%, #ffd86b 36%, #ffb84d 60%);
+  box-shadow: 0 0 50px rgba(255, 216, 107, 0.3);
+}
+.lamp .core {
+  width: 60%;
+  height: 60%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  z-index: 2;
+  position: relative;
+}
 
-            .subtitle{
-                font-size: 13px; color:#8fbfff
-            }
+/* GIF cobrindo o LED */
+.gif-led {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  display: none;
+  z-index: 3; /* fica por cima do LED */
+}
+.gif-led img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* ocupa todo o círculo */
+}
+.lamp.off .gif-led {
+  display: block;
+}
 
-            .stage{
-                display: flex;
-                flex-direction:  column;
-                align-items: center;
-                gap:12px;
-            }
+/* 🎉 Modo Balada */
+body.balada {
+  background: linear-gradient(270deg, #2b005a, #004b57, #5a0149);
+  background-size: 600% 600%;
+  animation: luzesBalada 6s ease infinite;
+}
+@keyframes luzesBalada {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
 
-            .lamp{
-                width: calc(var(--radius) * 2);
-                height: calc(var(--radius) * 2);
-                border-radius: 50%;
-                background: radial-gradient(circle at 40% 35%, var(--lamp-off) 0%, #1e2228 50%, #0f1317 100%);
-                display: grid;
-                place-items: center;
-                position: relative;
-                transition: box-shadow var(--trasition), transform var(--trasition), background var(--trasition);
-                cursor: default;
-                user-select: none;
-            }
+/* Strobo */
+.luz-strobo {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9990;
+  display: none;
+}
+body.balada .luz-strobo {
+  display: block;
+  animation: strobo 0.18s infinite;
+}
+@keyframes strobo {
+  0%{opacity:0}
+  50%{opacity:0.25}
+  100%{opacity:0}
+}
 
-            .lamp .core{
-                width: 64%;
-                height: 64%;
-                border-radius: 50%;
-                background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-                display: grid;
-                place-items: center;
-                font-size: 44px;
-                transform: translateY(2px);
-                transition: filter var(--trasition), trasform var(--trasition);
-                filter: grayscale(40%) brightness(0.6);
-                color: #ffd86b;
-            }
+/* Laser */
+.laser {
+  position: fixed;
+  top:50%; left:50%;
+  width:20px; height:20px; border-radius:50%;
+  pointer-events:none;
+  display:none;
+  z-index: 999;
+  transform: translate(-50%,-50%);
+}
+body.balada .laser {
+  display:block;
+  animation: moveLaser 3s linear infinite;
+}
+@keyframes moveLaser {
+  0% { transform: translate(-50%, -50%) rotate(0deg) translateX(250px); }
+  100% { transform: translate(-50%, -50%) rotate(360deg) translateX(250px); }
+}
 
-            .shadow{
-      width: calc(var(--radius) * 1.2);
-      height: 14px;
-      border-radius: 50%;
-      margin-top: 12px;
-      background: linear-gradient(90deg, rgba(2,8,23,0.2), rgba(2,8,23,0.05));
-      transition: transform var(--transition), opacity var(--transition);
-      opacity:0.6;
-    }
+/* GIF abaixo do botão */
+.gif-container {
+  position: relative;
+  margin-top: 25px;
+  z-index: 9999;
+  display: none;
+  pointer-events: none;
+}
+body.balada .gif-container {
+  display: block;
+}
+.gif-container img {
+  width: 180px;
+  max-width: 40vw;
+}
 
-    /* ON state */
-    .lamp.on{
-      background: radial-gradient(circle at 35% 30%, var(--lamp-on-core) 0%, #fff1b8 18%, #ffd86b 36%, #ffb84d 60%);
-      transform: translateY(-6px);
-      box-shadow:
-        0 8px 28px rgba(255,200,100,0.12),
-        0 22px 60px rgba(255,190,80,0.08),
-        0 0 90px rgba(255,210,110,0.08);
-    }
-    .lamp.on .core{
-      filter: none;
-      transform: translateY(0);
-      text-shadow: 0 2px 12px rgba(255,200,100,0.6);
-      color:#8b5b00;
-      font-size:46px;
-    }
-    .lamp.on::after{
-      /* outer glow */
-      content:"";
-      position:absolute;
-      inset: -40%;
-      border-radius:50%;
-      background: radial-gradient(circle, rgba(255,216,107,0.22) 0%, rgba(255,182,77,0.06) 30%, transparent 60%);
-      pointer-events:none;
-      transition: opacity var(--transition);
-    }
-    .lamp.on + .shadow{
-      transform: translateY(10px) scale(0.95);
-      opacity:0.9;
-    }
-
-    /* Button */
-    .controls{
-      display:flex;
-      gap:12px;
-      align-items:center;
-      justify-content:center;
-      margin-top:6px;
-    }
-
-    button.toggle{
-      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
-      color:var(--accent);
-      border:1px solid rgba(255,255,255,0.06);
-      padding:10px 16px;
-      border-radius:10px;
-      font-weight:600;
-      cursor:pointer;
-      transition: transform 120ms ease, box-shadow 120ms ease, background var(--transition);
-      box-shadow: 0 6px 18px rgba(3,10,25,0.45);
-    }
-    button.toggle:active{ transform: translateY(1px) scale(0.995); }
-    button.toggle:focus{ outline: 3px solid rgba(143,191,255,0.12); outline-offset:3px; }
-
-    /* small help text */
-    .hint{ font-size:13px; color:#93a9c6; text-align:center; margin-top:12px }
-
-    /* Respect user's reduced motion preference */
-    @media (prefers-reduced-motion: reduce){
-      :root{ --transition: 90ms linear; }
-      .lamp, .lamp.on, .lamp .core, .lamp::after, .lamp + .shadow { transition: none !important; animation: none !important; }
-    }
-
-    /* Responsividade */
-    @media (max-width:420px){
-      .lamp{ width: calc(var(--radius) * 1.6); height: calc(var(--radius) * 1.6) }
-    }
-  </style>
+/* Confetes */
+.confete {
+  position: fixed;
+  top: -10px;
+  opacity: 0.9;
+  border-radius: 2px;
+  will-change: transform;
+}
+</style>
 </head>
 <body>
-  <main class="card" aria-live="polite">
-    <div class="header">
-      <div class="title">
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-          <path d="M12 2a5 5 0 0 0-5 5c0 2.9 2 4.4 2.5 5 .4.5.5 1.2.5 1.9V16h5v-1.1c0-.7.1-1.4.5-1.9.5-.6 2.5-2.1 2.5-5a5 5 0 0 0-5-5z" stroke="#9fbff0" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <div>
-          <h1>Lâmpada — toque para acender</h1>
-          <div class="subtitle">Clique no botão ou pressione <kbd>Enter</kbd> para alternar</div>
-        </div>
+  <div class="luz-strobo"></div>
+  <div class="laser"></div>
+
+  <div class="central">
+    <div id="lamp" class="lamp">
+      <div class="core">💡</div>
+      <div class="gif-led">
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNDM4ejZldGpndnBmZXg2MThnc2FlbTJjbG5saTdzdnY4OWR3amd5byZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/Qqy23xAbMWiU7azWvD/giphy.gif" alt="Gif LED apagado">
       </div>
-      <div style="font-size:13px;color:#8faad1">Respeitoso • Suave • Acessível</div>
     </div>
 
-    <section class="stage" aria-hidden="false">
-      <div class="lamp-wrap">
-        <div id="lamp" class="lamp" aria-hidden="true">
-          <div class="core" id="core" aria-hidden="true">💡</div>
-        </div>
-        <div class="shadow" aria-hidden="true"></div>
-      </div>
+    <button id="toggleBtn" class="toggle">Apagar</button>
 
-      <div style="min-width:180px; display:flex; flex-direction:column; align-items:center;">
-        <div style="text-align:center; margin-bottom:8px;">
-          <strong id="statusText">Apagado</strong>
-          <div style="font-size:13px; color:#93a9c6">Luz suave — sem piscar rápido</div>
-        </div>
+    <div class="gif-container">
+      <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExdm81aGt6ZDAzZHRpOGc0ZHpkbXFramt4bTRicjl5bmUydHQ1Z2g5MSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/4Lt25yHnq8qveLZGBB/giphy.gif" alt="Gif de festa">
+    </div>
+  </div>
 
-        <div class="controls">
-          <button id="toggleBtn" class="toggle"
-                  role="switch"
-                  aria-checked="false"
-                  aria-pressed="false"
-                  title="Acender / Apagar lâmpada">
-            Acender
-          </button>
-        </div>
+<script>
+const lamp = document.getElementById('lamp');
+const toggleBtn = document.getElementById('toggleBtn');
+let isOn = true;
 
-        <p class="hint">A animação é sutil para evitar desconforto visual.</p>
-      </div>
-    </section>
-  </main>
+function setLamp(on){
+  const wasOn = isOn;
+  isOn = on;
+  lamp.classList.toggle('on', isOn);
+  lamp.classList.toggle('off', !isOn);
 
-  <script>
-    // Seletores
-    const lamp = document.getElementById('lamp');
-    const toggleBtn = document.getElementById('toggleBtn');
-    const statusText = document.getElementById('statusText');
+  if(isOn){
+    document.body.classList.remove('balada');
+    toggleBtn.textContent = 'Apagar';
+  } else {
+    document.body.classList.add('balada');
+    toggleBtn.textContent = 'Acender';
 
-    // Estado inicial
-    let isOn = false;
-
-    // Função que aplica o estado (encender/apagar)
-    function setLamp(on){
-      isOn = Boolean(on);
-
-      lamp.classList.toggle('on', isOn);
-
-      // Atualiza acessibilidade e texto
-      toggleBtn.setAttribute('aria-checked', String(isOn));
-      toggleBtn.setAttribute('aria-pressed', String(isOn));
-      toggleBtn.textContent = isOn ? 'Apagar' : 'Acender';
-      statusText.textContent = isOn ? 'Aceso' : 'Apagado';
-
-      // Mensagem breve para leitores de tela
-      lamp.setAttribute('aria-hidden', 'false');
-      lamp.setAttribute('aria-label', isOn ? 'Lâmpada acesa' : 'Lâmpada apagada');
+    // 🎉 solta os confetes ao apagar
+    if(wasOn && !isOn){
+      soltarConfete();
     }
+  }
+}
 
-    // Alterna estado
-    function toggle(){
-      setLamp(!isOn);
-    }
+lamp.addEventListener('click', () => setLamp(!isOn));
+toggleBtn.addEventListener('click', () => setLamp(!isOn));
 
-    // Eventos
-    toggleBtn.addEventListener('click', toggle);
-    toggleBtn.addEventListener('keyup', (e) => {
-      if (e.key === ' ' || e.key === 'Enter') {
-        // prevenir scroll em espaço
-        e.preventDefault();
-        toggle();
-      }
+function soltarConfete() {
+  const total = 500;
+  for(let i = 0; i < total; i++){
+    const confete = document.createElement('div');
+    confete.classList.add('confete');
+
+    const size = 6 + Math.random()*8;
+    confete.style.width = `${size}px`;
+    confete.style.height = `${size}px`;
+    confete.style.left = Math.random()*100 + 'vw';
+    confete.style.backgroundColor = `hsl(${Math.random()*360}, 90%, 60%)`;
+
+    const xMove = (Math.random() - 0.5) * 200;
+    const yMove = 110 + Math.random()*30;
+    const rotacao = (Math.random() < 0.5 ? -1 : 1) * (360 + Math.random()*720);
+    const duracao = 3 + Math.random()*3;
+
+    confete.animate([
+      { transform: `translate(0, 0) rotate(0deg)` },
+      { transform: `translate(${xMove}px, ${yMove}vh) rotate(${rotacao}deg)` }
+    ], {
+      duration: duracao*1000,
+      easing: 'ease-out',
+      fill: 'forwards'
     });
 
-    // Permite clicar na própria lâmpada para alternar (opcional)
-    lamp.addEventListener('click', () => toggleBtn.focus() || toggle());
+    document.body.appendChild(confete);
+    setTimeout(() => confete.remove(), duracao*1000);
+  }
+}
 
-    // Inicializa (apaga por padrão)
-    setLamp(false);
-  </script>
+setLamp(true);
+</script>
 </body>
-</html>
-
-
-            
-
-        </style>
-    </head>
 </html>

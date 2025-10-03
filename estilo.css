@@ -1,11 +1,64 @@
-@import url('https://fonts.googleapis.com/css2?family=Amatic+SC:wght@400;700&display=swap');
 
-h1 {
-    font-family: "Amatic SC", sans-serif;
-    font-weight: 400;
-    font-style: normal;
+/* ===================== */
+/* BALADA - luzes coloridas */
+/* ===================== */
 
-    font-family: "Amatic SC", sans-serif;
-    font-weight: 700;
-    font-style: normal;
+body.balada {
+  background: linear-gradient(270deg, #ff00c8, #00fff0, #ffea00);
+  background-size: 600% 600%;
+  animation: luzesBalada 10s ease infinite;
+}
+
+@keyframes luzesBalada {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Strobo piscando */
+.luz-strobo {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: white;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  display: none;
+}
+
+body.balada .luz-strobo {
+  display: block;
+  animation: strobo 10s infinite;
+}
+
+@keyframes strobo {
+  0% { opacity: 0; }
+  50% { opacity: 0.3; }
+  100% { opacity: 0; }
+}
+
+/* Laser girando */
+.laser {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  background: radial-gradient(circle, #00fff0, transparent);
+  border-radius: 50%;
+  z-index: 0;
+  display: none;
+}
+
+body.balada .laser {
+  display: block;
+  animation: moveLaser 10s linear infinite;
+}
+
+@keyframes moveLaser {
+  0% { transform: translate(-50%, -50%) rotate(0deg) translateX(200px); }
+  100% { transform: translate(-50%, -50%) rotate(360deg) translateX(200px); }
 }
