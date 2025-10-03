@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset=""utf-8 />
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title>Lâmpada - Acender / Apagar</title>
+
+        <style>
+            :root{
+                --bg: #ecc7e1;
+                --panel: #e0bee1;
+                --lamp-off: #2b2f38;
+                --lamp-on-core: #fff9d6;
+                --lamp-on-glow: #ffd86b;
+                --accent: #8fbfff;
+                --radius: 110px;
+                --trasition: 300ms cubic-bezier(.2,.9,.25,1);
+            }
+
+            *{box-sizing: border-box;}
+            html,body{height: 100%}
+            body{
+                margin: 0;
+                font-family: "Bitcount Grid Single Ink", system-ui;
+                background: linear-gradient(180deg,var(--bg) 0%, #07101a 100%);
+                color: #e9f8ca;
+                display: flex;
+                align-items: center;
+                padding:24px;
+            }
+
+            .card{
+                background: linear-gradient((180deg, rgba(237, 242, 189, 0.02), rgba(242, 200, 181, 0.01)));
+                border: 1px solid rgba(255,255,255,0.04);
+                padding:  28px;
+                border-radius: 16px;
+                width: min(520px, 96vw);
+                box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+            }
+
+            header{
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 18px;
+            }
+
+            .title{
+                display: flex;
+                gap: 12px;
+                align-items: center;
+            }
+            .title h1{
+                font-size: 18px;
+                margin: 0;
+            }
+
+            .subtitle{
+                font-size: 13px; color:#8fbfff
+            }
+
+            .stage{
+                display: flex;
+                flex-direction:  column;
+                align-items: center;
+                gap:12px;
+            }
+
+            .lamp{
+                width: calc(var(--radius) * 2);
+                height: calc(var(--radius) * 2);
+                border-radius: 50%;
+                background: radial-gradient(circle at 40% 35%, var(--lamp-off) 0%, #1e2228 50%, #0f1317 100%);
+                display: grid;
+                place-items: center;
+                position: relative;
+                transition: box-shadow var(--trasition), transform var(--trasition), background var(--trasition);
+                cursor: default;
+                user-select: none;
+            }
+
+            .lamp .core{
+                width: 64%;
+                height: 64%;
+                border-radius: 50%;
+                background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+                display: grid;
+                place-items: center;
+                font-size: 44px;
+                transform: translateY(2px);
+                transition: filter var(--trasition), trasform var(--trasition);
+                filter: grayscale(40%) brightness(0.6);
+                color: #ffd86b;
+            }
+
+            .shadow{
+      width: calc(var(--radius) * 1.2);
+      height: 14px;
+      border-radius: 50%;
+      margin-top: 12px;
+      background: linear-gradient(90deg, rgba(2,8,23,0.2), rgba(2,8,23,0.05));
+      transition: transform var(--transition), opacity var(--transition);
+      opacity:0.6;
+    }
+
+    /* ON state */
+    .lamp.on{
+      background: radial-gradient(circle at 35% 30%, var(--lamp-on-core) 0%, #fff1b8 18%, #ffd86b 36%, #ffb84d 60%);
+      transform: translateY(-6px);
+      box-shadow:
+        0 8px 28px rgba(255,200,100,0.12),
+        0 22px 60px rgba(255,190,80,0.08),
+        0 0 90px rgba(255,210,110,0.08);
+    }
+    .lamp.on .core{
+      filter: none;
+      transform: translateY(0);
+      text-shadow: 0 2px 12px rgba(255,200,100,0.6);
+      color:#8b5b00;
+      font-size:46px;
+    }
+    .lamp.on::after{
+      /* outer glow */
+      content:"";
+      position:absolute;
+      inset: -40%;
+      border-radius:50%;
+      background: radial-gradient(circle, rgba(255,216,107,0.22) 0%, rgba(255,182,77,0.06) 30%, transparent 60%);
+      pointer-events:none;
+      transition: opacity var(--transition);
+    }
+    .lamp.on + .shadow{
+      transform: translateY(10px) scale(0.95);
+      opacity:0.9;
+    }
+
+    /* Button */
+    .controls{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:center;
+      margin-top:6px;
+    }
+
+    button.toggle{
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      color:var(--accent);
+      border:1px solid rgba(255,255,255,0.06);
+      padding:10px 16px;
+      border-radius:10px;
+      font-weight:600;
+      cursor:pointer;
+      transition: transform 120ms ease, box-shadow 120ms ease, background var(--transition);
+      box-shadow: 0 6px 18px rgba(3,10,25,0.45);
+    }
+    button.toggle:active{ transform: translateY(1px) scale(0.995); }
+    button.toggle:focus{ outline: 3px solid rgba(143,191,255,0.12); outline-offset:3px; }
+
+    /* small help text */
+    .hint{ font-size:13px; color:#93a9c6; text-align:center; margin-top:12px }
+
+    /* Respect user's reduced motion preference */
+    @media (prefers-reduced-motion: reduce){
+      :root{ --transition: 90ms linear; }
+      .lamp, .lamp.on, .lamp .core, .lamp::after, .lamp + .shadow { transition: none !important; animation: none !important; }
+    }
+
+    /* Responsividade */
+    @media (max-width:420px){
+      .lamp{ width: calc(var(--radius) * 1.6); height: calc(var(--radius) * 1.6) }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" aria-live="polite">
+    <div class="header">
+      <div class="title">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <path d="M12 2a5 5 0 0 0-5 5c0 2.9 2 4.4 2.5 5 .4.5.5 1.2.5 1.9V16h5v-1.1c0-.7.1-1.4.5-1.9.5-.6 2.5-2.1 2.5-5a5 5 0 0 0-5-5z" stroke="#9fbff0" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h1>Lâmpada — toque para acender</h1>
+          <div class="subtitle">Clique no botão ou pressione <kbd>Enter</kbd> para alternar</div>
+        </div>
+      </div>
+      <div style="font-size:13px;color:#8faad1">Respeitoso • Suave • Acessível</div>
+    </div>
+
+    <section class="stage" aria-hidden="false">
+      <div class="lamp-wrap">
+        <div id="lamp" class="lamp" aria-hidden="true">
+          <div class="core" id="core" aria-hidden="true">💡</div>
+        </div>
+        <div class="shadow" aria-hidden="true"></div>
+      </div>
+
+      <div style="min-width:180px; display:flex; flex-direction:column; align-items:center;">
+        <div style="text-align:center; margin-bottom:8px;">
+          <strong id="statusText">Apagado</strong>
+          <div style="font-size:13px; color:#93a9c6">Luz suave — sem piscar rápido</div>
+        </div>
+
+        <div class="controls">
+          <button id="toggleBtn" class="toggle"
+                  role="switch"
+                  aria-checked="false"
+                  aria-pressed="false"
+                  title="Acender / Apagar lâmpada">
+            Acender
+          </button>
+        </div>
+
+        <p class="hint">A animação é sutil para evitar desconforto visual.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Seletores
+    const lamp = document.getElementById('lamp');
+    const toggleBtn = document.getElementById('toggleBtn');
+    const statusText = document.getElementById('statusText');
+
+    // Estado inicial
+    let isOn = false;
+
+    // Função que aplica o estado (encender/apagar)
+    function setLamp(on){
+      isOn = Boolean(on);
+
+      lamp.classList.toggle('on', isOn);
+
+      // Atualiza acessibilidade e texto
+      toggleBtn.setAttribute('aria-checked', String(isOn));
+      toggleBtn.setAttribute('aria-pressed', String(isOn));
+      toggleBtn.textContent = isOn ? 'Apagar' : 'Acender';
+      statusText.textContent = isOn ? 'Aceso' : 'Apagado';
+
+      // Mensagem breve para leitores de tela
+      lamp.setAttribute('aria-hidden', 'false');
+      lamp.setAttribute('aria-label', isOn ? 'Lâmpada acesa' : 'Lâmpada apagada');
+    }
+
+    // Alterna estado
+    function toggle(){
+      setLamp(!isOn);
+    }
+
+    // Eventos
+    toggleBtn.addEventListener('click', toggle);
+    toggleBtn.addEventListener('keyup', (e) => {
+      if (e.key === ' ' || e.key === 'Enter') {
+        // prevenir scroll em espaço
+        e.preventDefault();
+        toggle();
+      }
+    });
+
+    // Permite clicar na própria lâmpada para alternar (opcional)
+    lamp.addEventListener('click', () => toggleBtn.focus() || toggle());
+
+    // Inicializa (apaga por padrão)
+    setLamp(false);
+  </script>
+</body>
+</html>
+
+
+            
+
+        </style>
+    </head>
+</html>
